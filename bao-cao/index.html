@@ -55,6 +55,7 @@ table.ed td.n input{width:82px}
 .prod .t{font-weight:700}
 .prod .why{font-size:.8rem;color:var(--muted)}
 .prod .dose{grid-column:2}
+.sticky[hidden]{display:none}
 .sticky{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:16px 0 6px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;z-index:5}
 
 /* ===== Báo cáo (tờ A4) ===== */
@@ -120,73 +121,63 @@ td.pname small{color:#5d6a60}
   <header>
     <div class="brand">QUANG SLIMFIT COACH</div>
     <h1>Tạo báo cáo sức khỏe & phác đồ Nutrilite</h1>
-    <p class="lead">Tải file chỉ số đo của khách (PDF, HTML, TXT) hoặc dán chữ vào, kiểm tra lại bảng chỉ số, chọn sản phẩm, rồi in / lưu PDF để gửi khách. Mọi dữ liệu chỉ xử lý trên máy của bạn, không gửi đi đâu.</p>
+    <p class="lead">Tải file chỉ số của khách lên là có báo cáo ngay bên dưới. Bấm “In / Lưu PDF” để gửi khách.</p>
   </header>
 
   <section class="card">
-    <h2><span class="step">1</span>Thông tin khách hàng</h2>
-    <div class="grid">
-      <label class="span2">Họ và tên (ghi như muốn hiện trên báo cáo)<input id="c-name" placeholder="VD: Ông Nguyễn Văn Hòa"></label>
-      <label>Giới tính<select id="c-sex"><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></label>
-      <label>Tuổi<input id="c-age" type="number" inputmode="numeric" min="1" max="110" placeholder="72"></label>
-      <label>Chiều cao (cm)<input id="c-h" type="number" inputmode="decimal" placeholder="165"></label>
-      <label>Cân nặng (kg)<input id="c-w" type="number" inputmode="decimal" placeholder="55"></label>
-      <label>Ngày giờ đo<input id="c-date" placeholder="26/11/2026 – 11:48"></label>
-      <label>Xưng hô trong báo cáo<select id="c-call">
-        <option value="auto">Tự động theo tuổi</option><option>bác</option><option>anh</option><option>chị</option><option>cô</option><option>chú</option><option>bạn</option><option>em</option></select></label>
-      <label class="span2">Ghi chú thể trạng (không bắt buộc)<input id="c-note" placeholder="VD: Mỡ tích tụ mức cao"></label>
-      <label class="span2">Người tư vấn<input id="c-coach" value="Quang Slimfit Coach"></label>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2><span class="step">2</span>Nhập chỉ số đo</h2>
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn file chỉ số">
-      <b>Bấm để chọn file</b> hoặc kéo thả vào đây<br><span class="muted">Nhận PDF, HTML (file xuất từ máy đo), TXT. Ảnh chụp thì bạn dán chữ hoặc gõ tay vào bảng bên dưới.</span>
+      <b style="font-size:1.1rem">📄 Bấm để tải file chỉ số của khách</b><br><span class="muted">PDF, HTML hoặc TXT từ máy đo · hoặc kéo thả file vào đây</span>
       <input type="file" id="file" accept=".pdf,.html,.htm,.txt,.csv,.mht,.mhtml" hidden multiple>
     </div>
-    <label>Hoặc dán chữ từ báo cáo máy đo (mỗi dòng: tên chỉ số – khoảng chuẩn – giá trị đo)
-      <textarea id="paste" placeholder="Độ nhớt máu      48.264 - 65.371      60.106
-Triglyceride: 5.726 (1.341–1.991)
-..."></textarea></label>
-    <div class="row">
-      <button class="primary" id="btn-parse">Đọc chỉ số từ chữ đã dán</button>
-      <button id="btn-sample">Dùng dữ liệu mẫu</button>
-      <button id="btn-clear">Xóa hết chỉ số</button>
+    <div class="grid">
+      <label class="span2">Tên khách<input id="c-name" placeholder="VD: Ông Hòa"></label>
+      <label>Tuổi<input id="c-age" type="number" inputmode="numeric" min="1" max="110" placeholder="72"></label>
+      <label>Giới tính<select id="c-sex"><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></label>
     </div>
     <div id="parse-msg" class="msg" hidden></div>
+    <p class="muted" style="margin:0">Chưa có file? <a href="#" id="btn-sample" style="color:var(--g);font-weight:600">Xem thử báo cáo mẫu</a></p>
 
-    <div class="row" style="justify-content:space-between">
-      <div class="muted" id="sum">Chưa có chỉ số nào.</div>
-      <div class="row">
-        <label style="flex-direction:row;align-items:center;gap:6px;font-weight:500"><input type="checkbox" id="only-bad" style="width:auto" checked> Chỉ hiện chỉ số lệch chuẩn</label>
-        <button class="small" id="btn-add">+ Thêm dòng</button>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;color:var(--g)">Tùy chỉnh thêm (không bắt buộc)</summary>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">
+        <div class="grid">
+          <label>Chiều cao (cm)<input id="c-h" type="number" inputmode="decimal" placeholder="165"></label>
+          <label>Cân nặng (kg)<input id="c-w" type="number" inputmode="decimal" placeholder="55"></label>
+          <label>Ngày giờ đo<input id="c-date" placeholder="26/11/2026 – 11:48"></label>
+          <label>Xưng hô<select id="c-call">
+            <option value="auto">Tự động theo tuổi</option><option>bác</option><option>anh</option><option>chị</option><option>cô</option><option>chú</option><option>bạn</option><option>em</option></select></label>
+          <label class="span2">Ghi chú thể trạng<input id="c-note" placeholder="VD: Mỡ tích tụ mức cao"></label>
+          <label class="span2">Người tư vấn<input id="c-coach" value="Quang Slimfit Coach"></label>
+        </div>
+        <label>Dán chữ chỉ số (nếu không có file)
+          <textarea id="paste" placeholder="Triglyceride: 5.726 (1.341–1.991)"></textarea></label>
+        <div class="row"><button id="btn-parse">Đọc chữ đã dán</button></div>
+        <div class="row" style="justify-content:space-between">
+          <div class="muted" id="sum">Chưa có chỉ số nào.</div>
+          <div class="row">
+            <label style="flex-direction:row;align-items:center;gap:6px;font-weight:500"><input type="checkbox" id="only-bad" style="width:auto" checked> Chỉ hiện chỉ số lệch chuẩn</label>
+            <button class="small" id="btn-add">+ Thêm dòng</button>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table class="ed">
+            <thead><tr><th>Tên chỉ số</th><th>Chuẩn từ</th><th>đến</th><th>Giá trị đo</th><th>Kết quả</th><th>Nhóm hệ thống</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <h3 style="font-size:1rem">Sản phẩm trong phác đồ</h3>
+        <div class="prods" id="prods"><p class="muted">Chưa có chỉ số.</p></div>
       </div>
-    </div>
-    <div class="tablewrap">
-      <table class="ed">
-        <thead><tr><th>Tên chỉ số</th><th>Chuẩn từ</th><th>đến</th><th>Giá trị đo</th><th>Kết quả</th><th>Nhóm hệ thống</th><th></th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
+    </details>
   </section>
-
-  <section class="card">
-    <h2><span class="step">3</span>Phác đồ sản phẩm Nutrilite</h2>
-    <p class="muted" style="margin:0">Máy tự gợi ý theo các chỉ số lệch chuẩn (xếp theo mức phù hợp). Bạn tích chọn sản phẩm muốn đưa vào và sửa liều dùng nếu cần. Sản phẩm thứ 5 trở đi sẽ ghi là “bổ sung kèm từ tháng thứ 2”.</p>
-    <div class="prods" id="prods"><p class="muted">Nhập chỉ số ở bước 2 để có gợi ý.</p></div>
-  </section>
-
-  <div class="sticky">
-    <button class="primary" id="btn-build">Tạo / cập nhật báo cáo ↓</button>
-    <button id="btn-print">In / Lưu PDF</button>
-    <button id="btn-pdf">Tải file PDF</button>
-  </div>
 </div>
 
 <div class="paper-wrap">
-  <p class="muted no-print" style="text-align:center;margin:0 0 10px">Báo cáo bên dưới bấm vào là sửa chữ trực tiếp được. Sửa xong bấm “In / Lưu PDF”. (Bấm “Tạo / cập nhật báo cáo” sẽ tạo lại từ đầu và mất phần đã sửa tay.)</p>
-  <article id="report" contenteditable="true" spellcheck="false"><div class="empty">Chưa có báo cáo. Điền thông tin, nhập chỉ số rồi bấm “Tạo / cập nhật báo cáo”.</div></article>
+  <div class="sticky no-print" id="actions" hidden style="position:sticky;top:0;bottom:auto;background:var(--bg);padding:10px 0;margin-bottom:10px">
+    <button class="primary" id="btn-print">In / Lưu PDF</button>
+    <button id="btn-pdf">Tải file PDF</button>
+  </div>
+  <article id="report" contenteditable="true" spellcheck="false"><div class="empty">Báo cáo sẽ hiện ở đây sau khi bạn tải file chỉ số.</div></article>
 </div>
 
 <script>
@@ -201,7 +192,7 @@ const GROUPS=[
    mean:'Độc tố / kim loại nặng tích tụ gây áp lực cho gan, thận và hệ thần kinh, làm giảm trí nhớ và sức đề kháng.'},
   {id:'nao',name:'Não bộ & Thần kinh',kw:['não','bộ nhớ','trí nhớ','thần kinh','giấc ngủ','cảm xúc','tâm trạng','tiền đình','brain','memory'],w:1.05,
    mean:'Tuần hoàn não và chức năng thần kinh suy giảm, dễ ảnh hưởng đến trí nhớ, giấc ngủ, sự tập trung và gây đau đầu, chóng mặt.'},
-  {id:'gan',name:'Gan – Mật',kw:['gan','mật','bilirubin','transaminase','alt','ast','ggt','liver','gallbladder'],w:1.2,
+  {id:'gan',name:'Gan – Mật',kw:['gan','túi mật','đường mật','dịch mật','tiết mật','bilirubin','transaminase','alt','ast','ggt','liver','gallbladder'],w:1.2,
    mean:'Mỡ tích tụ trong gan hoặc chức năng gan – mật suy giảm làm giảm khả năng chuyển hóa chất béo và thải độc của cơ thể.'},
   {id:'duong',name:'Đường huyết & Chuyển hóa',kw:['insulin','đường máu','đường huyết','đường niệu','glucose','tụy','tuyến tụy','blood sugar'],w:1.25,
    mean:'Khả năng điều hòa đường huyết đang rối loạn (tiết Insulin, đường máu, đường niệu), cần kiểm soát sớm để phòng biến chứng lên tim mạch, thận và mắt.'},
@@ -443,8 +434,20 @@ async function readHtml(file){
   doc.querySelectorAll('br,p,div,li,h1,h2,h3,h4').forEach(e=>e.append('\n'));
   return doc.body?doc.body.textContent:'';
 }
+function detectInfo(t){
+  const g=re=>{const m=t.match(re);return m?m[1].trim():''};
+  const name=g(/(?:Họ và tên|Họ tên|Tên khách hàng|Tên|Name)\s*[:：]\s*([^\n\t|]{2,40}?)(?=\s{2,}|\t|\||\n|$|\s+(?:Giới tính|Tuổi|Sex|Age))/i);
+  const age=g(/(?:Tuổi|Age)\s*[:：]?\s*(\d{1,3})/i);
+  const sex=g(/(?:Giới tính|Sex|Gender)\s*[:：]?\s*(Nam|Nữ|Male|Female)/i);
+  const date=g(/(?:Ngày đo|Thời gian đo|Ngày kiểm tra|Thời gian kiểm tra|Ngày đo kiểm tra|Testing Time)\s*[:：]?\s*([0-9][0-9\/\-.: –]{6,22})/i);
+  if(name)$('c-name').value=name;
+  if(age)$('c-age').value=age;
+  if(sex)$('c-sex').value=/^(nữ|female)$/i.test(sex)?'Nữ':'Nam';
+  if(date)$('c-date').value=date;
+}
 async function handleFiles(files){
   let added=0,errs=[];
+  rows=[];picks={};doses={};['c-name','c-age','c-h','c-w','c-date','c-note','paste'].forEach(id=>$(id).value='');
   for(const f of files){
     try{
       let text;
@@ -452,10 +455,11 @@ async function handleFiles(files){
       else if(/\.(html?|mht|mhtml)$/i.test(f.name))text=await readHtml(f);
       else if(/^image\//.test(f.type)){errs.push(f.name+': ảnh chưa đọc tự động được, hãy dán chữ hoặc gõ tay');continue}
       else text=await f.text();
-      added+=mergeRows(parseText(text));
+      detectInfo(text);added+=mergeRows(parseText(text));
     }catch(e){errs.push(f.name+': '+e.message)}
   }
-  showMsg(added?`Đã đọc được ${added} chỉ số. Bạn kiểm tra lại bảng bên dưới (tên, khoảng chuẩn, giá trị) trước khi tạo báo cáo.`+(errs.length?' Lỗi: '+errs.join('; '):''):'Không tìm thấy chỉ số nào. '+(errs.join('; ')||'Hãy thử dán chữ vào ô bên dưới hoặc gõ tay.'),!added);
+  if(added)setTimeout(()=>$('report').scrollIntoView({behavior:'smooth'}),400);
+  showMsg(added?`Đã đọc được ${added} chỉ số – báo cáo ở bên dưới.${$('c-name').value?'':' Bạn điền thêm tên khách ở ô trên.'}`+(errs.length?' Lỗi: '+errs.join('; '):''):'Không tìm thấy chỉ số nào. '+(errs.join('; ')||'Hãy thử dán chữ vào ô bên dưới hoặc gõ tay.'),!added);
 }
 function mergeRows(list){
   const have=new Set(rows.map(r=>low(r.name)));let n=0;
@@ -495,13 +499,14 @@ $('rows').addEventListener('input',e=>{
   // cập nhật ô kết quả tại chỗ, không vẽ lại để khỏi mất con trỏ
   const ev=evalRow(r);tr.children[4].innerHTML=ev.st==='hi'?`<span class="pill hi">↑ Cao (${sevTxt(ev.dev)})</span>`:ev.st==='lo'?`<span class="pill lo">↓ Thấp (${sevTxt(ev.dev)})</span>`:ev.st==='ok'?'<span class="pill ok">Bình thường</span>':'<span class="muted">thiếu số</span>';
   if(k==='name'&&r.auto)tr.querySelector('select').value=r.group;
-  renderProducts();
+  renderProducts();refresh();
 });
 $('rows').addEventListener('change',()=>renderRows());
 $('rows').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!=null){rows.splice(+d,1);onRowsChanged()}});
 $('btn-add').onclick=()=>{rows.unshift({name:'',lo:'',hi:'',val:'',group:'khac',auto:true});$('only-bad').checked=false;onRowsChanged();$('rows').querySelector('input').focus()};
 $('only-bad').onchange=renderRows;
-function onRowsChanged(){renderRows();renderProducts();save()}
+let tm;function refresh(){clearTimeout(tm);tm=setTimeout(()=>{if(rows.length){buildReport();$('actions').hidden=false}},250)}
+function onRowsChanged(){renderRows();renderProducts();save();refresh()}
 
 /* =====================================================================
    PHÂN TÍCH
@@ -557,9 +562,9 @@ function renderProducts(){
 }
 $('prods').addEventListener('change',e=>{
   const box=e.target.closest('.prod');if(!box)return;
-  if(e.target.type==='checkbox'){picks[box.dataset.id]=e.target.checked;box.classList.toggle('on',e.target.checked);save()}
+  if(e.target.type==='checkbox'){picks[box.dataset.id]=e.target.checked;box.classList.toggle('on',e.target.checked);save();refresh()}
 });
-$('prods').addEventListener('input',e=>{const box=e.target.closest('.prod');if(box&&e.target.dataset.dose!==undefined){doses[box.dataset.id]=e.target.value;save()}});
+$('prods').addEventListener('input',e=>{const box=e.target.closest('.prod');if(box&&e.target.dataset.dose!==undefined){doses[box.dataset.id]=e.target.value;save();refresh()}});
 
 /* =====================================================================
    TẠO BÁO CÁO
@@ -641,7 +646,7 @@ function buildReport(){
   <h1>Đánh Giá Tổng Thể Chỉ Số & Phác Đồ Hỗ Trợ Nutrilite</h1>
   <div class="r-info">
     <div>Họ và tên: <b>${esc(I.name)}</b></div><div>Giới tính: <b>${esc(I.sex)}</b></div><div>Tuổi: <b>${I.age?I.age+' tuổi':'—'}</b></div>
-    <div>Thể trạng: <b>${esc(body||'—')}${bmiTxt}</b>${I.note?' ('+esc(I.note)+')':''}</div><div style="grid-column:span 2">Ngày đo kiểm tra: <b>${esc(I.date||new Date().toLocaleDateString('vi-VN'))}</b></div>
+    ${body||I.note?`<div>Thể trạng: <b>${esc(body)}${bmiTxt}</b>${I.note?' ('+esc(I.note)+')':''}</div>`:''}<div style="grid-column:span ${body||I.note?2:3}">Ngày đo kiểm tra: <b>${esc(I.date||new Date().toLocaleDateString('vi-VN'))}</b></div>
   </div>
   <div class="r-alert"><b>Lưu ý y khoa:</b> Báo cáo này phân tích xu hướng sức khỏe dựa trên chỉ số đo cộng hưởng từ lượng tử, không thay thế chẩn đoán y khoa.${I.age?` Ở độ tuổi ${I.age}`:''}${multi?' với nhiều chỉ số vượt ngưỡng':''}, ${x} nên thăm khám, làm xét nghiệm sinh hóa máu và siêu âm tổng quát tại bệnh viện để bác sĩ chẩn đoán chính xác và theo dõi điều trị.</div>
 
@@ -676,13 +681,11 @@ fileIn.onchange=()=>{handleFiles([...fileIn.files]);fileIn.value=''};
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>handleFiles([...e.dataTransfer.files]));
-$('btn-parse').onclick=()=>{const n=mergeRows(parseText($('paste').value));showMsg(n?`Đã đọc được ${n} chỉ số mới. Kiểm tra lại bảng bên dưới.`:'Không đọc được chỉ số nào mới. Mỗi dòng cần có tên, khoảng chuẩn dạng “a - b” và giá trị đo.',!n)};
-$('btn-sample').onclick=()=>{
+$('btn-parse').onclick=()=>{const n=mergeRows(parseText($('paste').value));showMsg(n?`Đã đọc được ${n} chỉ số mới – báo cáo đã cập nhật.`:'Không đọc được chỉ số nào mới. Mỗi dòng cần có tên, khoảng chuẩn dạng “a - b” và giá trị đo.',!n)};
+$('btn-sample').onclick=e=>{e.preventDefault();
   const s=SAMPLE_INFO;$('c-name').value=s.name;$('c-sex').value=s.sex;$('c-age').value=s.age;$('c-h').value=s.h;$('c-w').value=s.w;$('c-date').value=s.date;$('c-note').value=s.note;
-  rows=[];picks={};doses={};$('paste').value=SAMPLE;mergeRows(parseText(SAMPLE));showMsg('Đã nạp dữ liệu mẫu. Bấm “Tạo / cập nhật báo cáo” để xem.');
+  rows=[];picks={};doses={};$('paste').value=SAMPLE;mergeRows(parseText(SAMPLE));showMsg('Đã nạp dữ liệu mẫu – báo cáo ở bên dưới.');setTimeout(()=>$('report').scrollIntoView({behavior:'smooth'}),400);
 };
-$('btn-clear').onclick=()=>{if(rows.length&&!confirm('Xóa hết chỉ số và lựa chọn sản phẩm?'))return;rows=[];picks={};doses={};$('parse-msg').hidden=true;onRowsChanged()};
-$('btn-build').onclick=()=>{buildReport();$('report').scrollIntoView({behavior:'smooth'})};
 $('btn-print').onclick=()=>{if($('report').querySelector('.empty'))buildReport();window.print()};
 $('btn-pdf').onclick=async()=>{
   if($('report').querySelector('.empty'))buildReport();
@@ -701,7 +704,7 @@ $('btn-pdf').onclick=async()=>{
 
 const FIELDS=['c-name','c-sex','c-age','c-h','c-w','c-date','c-call','c-note','c-coach'];
 function save(){try{localStorage.setItem(STORE,JSON.stringify({rows,picks,doses,f:Object.fromEntries(FIELDS.map(id=>[id,$(id).value]))}))}catch(e){}}
-FIELDS.forEach(id=>$(id).addEventListener('input',save));
+FIELDS.forEach(id=>{$(id).addEventListener('input',()=>{save();refresh()});$(id).addEventListener('change',()=>{save();refresh()})});
 try{const d=JSON.parse(localStorage.getItem(STORE)||'null');if(d){rows=d.rows||[];picks=d.picks||{};doses=d.doses||{};for(const id in d.f||{})if($(id))$(id).value=d.f[id]}}catch(e){}
 onRowsChanged();
 </script>
