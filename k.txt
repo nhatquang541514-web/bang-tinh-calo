@@ -1,7 +1,0 @@
-Họ tên: Bà Lan    Giới tính: Nữ    Tuổi: 45
-Thời gian đo: 02/12/2026 09:30
-Hệ số độ nhớt máu   48.264 - 65.371   70.1
-Cholesterol toàn phần   56.749 - 67.522   80.2
-Mật độ xương  0.442 - 0.817  0.31
-Canxi  1.219 - 3.021  0.9
-Độ ẩm da  2.0 - 4.0  3.1
