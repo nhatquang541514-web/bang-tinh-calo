@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tạo báo cáo sức khỏe & phác đồ Nutrilite · Quang Slimfit Coach</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Trang công cụ: cột nhập liệu (khách hàng → chỉ số → sản phẩm) phía trên, bản báo cáo dạng tờ A4 phía dưới để in / lưu PDF */
+:root{
+  --bg:#F3F1EA; --surface:#fff; --ink:#1E2A22; --muted:#5E6B62; --line:#DCD9CE;
+  --g:#1F5E3B; --g-soft:#E3EFE6; --hi:#B3261E; --hi-soft:#FBE7E5; --lo:#1D5FA8; --lo-soft:#E4EEFA; --warn:#8A5A00; --warn-soft:#FFF4DA;
+  --display:"Lexend",system-ui,sans-serif; --body:"Be Vietnam Pro",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.25;text-wrap:balance}
+.app{max-width:1000px;margin:0 auto;padding:24px max(14px,env(safe-area-inset-right,0px)) 24px max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:18px}
+.brand{font:700 .78rem var(--display);letter-spacing:.12em;color:var(--g)}
+.lead{color:var(--muted);margin:6px 0 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.card h2{font-size:1.1rem;display:flex;gap:10px;align-items:center}
+.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--g);color:#fff;font-size:.85rem;flex:none}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.span2{grid-column:span 2}.span4{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:.85rem;min-width:0}
+input,select,textarea{font:500 .95rem var(--body);color:var(--ink);background:#FAFAF7;border:1px solid var(--line);border-radius:9px;padding:9px 10px;width:100%}
+textarea{min-height:130px;resize:vertical;font-size:.88rem}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--g);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn{font:600 .92rem var(--body);border:1px solid var(--g);background:var(--surface);color:var(--g);border-radius:10px;padding:10px 16px;cursor:pointer;text-decoration:none}
+button.primary{background:var(--g);color:#fff}
+button.small{padding:5px 10px;font-size:.82rem}
+button:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted);cursor:pointer;background:#FAFAF7}
+.drop.over{border-color:var(--g);background:var(--g-soft)}
+.drop b{color:var(--g)}
+.msg{font-size:.88rem;padding:8px 12px;border-radius:9px;background:var(--g-soft);color:var(--g)}
+.msg.bad{background:var(--hi-soft);color:var(--hi)}
+.tablewrap{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:10px}
+table.ed{border-collapse:collapse;width:100%;font-size:.86rem}
+table.ed th{position:sticky;top:0;background:#F0EEE6;text-align:left;padding:7px 8px;font-weight:600;z-index:1}
+table.ed td{border-top:1px solid var(--line);padding:4px 6px;vertical-align:middle}
+table.ed input,table.ed select{padding:5px 7px;font-size:.85rem;border-radius:7px}
+table.ed td.n input{width:82px}
+.pill{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.pill.hi{background:var(--hi-soft);color:var(--hi)}.pill.lo{background:var(--lo-soft);color:var(--lo)}.pill.ok{background:var(--g-soft);color:var(--g)}
+.muted{color:var(--muted);font-size:.85rem}
+.prods{display:flex;flex-direction:column;gap:8px}
+.prod{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;align-items:start}
+.prod.on{border-color:var(--g);background:#F6FAF7}
+.prod input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:var(--g)}
+.prod .t{font-weight:700}
+.prod .why{font-size:.8rem;color:var(--muted)}
+.prod .dose{grid-column:2}
+.sticky{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:16px 0 6px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;z-index:5}
+
+/* ===== Báo cáo (tờ A4) ===== */
+.paper-wrap{padding:0 10px 60px}
+#report{background:#fff;color:#1d1d1b;width:210mm;max-width:100%;margin:0 auto;padding:16mm 14mm;box-shadow:0 8px 30px rgba(0,0,0,.08);font-size:10.5pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#report:focus{outline:2px dashed #9BB8A5;outline-offset:6px}
+#report .r-kicker{font:700 9.5pt var(--display);letter-spacing:.08em;color:var(--g);text-transform:uppercase}
+#report h1{font-size:19pt;color:#16301F;margin:2px 0 12px}
+#report h2{font-size:12.5pt;color:#16301F;margin:20px 0 8px;padding-bottom:5px;border-bottom:2px solid var(--g)}
+#report h3{font-size:11pt;margin:14px 0 6px;color:#16301F}
+.r-info{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:4px 16px;background:#F4F7F2;border:1px solid #D7E2D6;border-radius:8px;padding:10px 14px}
+.r-info b{font-weight:600}
+.r-alert{margin:12px 0 4px;background:var(--warn-soft);border-left:4px solid #E0A526;padding:9px 12px;border-radius:0 6px 6px 0;font-size:9.8pt}
+#report p{margin:6px 0}
+table.r{width:100%;border-collapse:collapse;margin:8px 0;font-size:9.8pt}
+table.r th{background:var(--g);color:#fff;text-align:left;padding:7px 9px;font-weight:600;font-family:var(--display);font-size:9.5pt}
+table.r td{border:1px solid #D7DDD4;padding:7px 9px;vertical-align:top}
+table.r tr{break-inside:avoid;page-break-inside:avoid}
+table.r thead{display:table-header-group}
+table.r td.grp{font-weight:700;width:22%;background:#F7F9F6}
+table.r td.grp small{display:block;font-weight:600;color:var(--hi);font-size:8.8pt}
+table.r ul{margin:0;padding-left:15px}
+table.r li{margin:1px 0}
+.up{color:var(--hi);font-weight:700}.down{color:var(--lo);font-weight:700}
+.rng{color:#6b6b66}
+td.pname b{display:block}
+td.pname small{color:#5d6a60}
+.r-note{font-size:9.3pt;font-style:italic;color:#444;margin-top:6px}
+.diet{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.diet > div{border-radius:8px;padding:10px 12px;break-inside:avoid}
+.diet .yes{background:#EEF6EF;border:1px solid #CFE3D3}
+.diet .no{background:#FCEFEE;border:1px solid #F0D2CF}
+.diet h3{margin:0 0 6px;font-size:10.5pt}
+.diet .yes h3{color:var(--g)}.diet .no h3{color:var(--hi)}
+.diet ul,.life ul{margin:0;padding-left:18px}
+.diet li,.life li{margin:4px 0}
+.life{break-inside:avoid}
+.r-foot{margin-top:22px;padding-top:8px;border-top:1px solid #ddd;font-size:8.8pt;color:#777;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.empty{max-width:640px;margin:0 auto;text-align:center;color:var(--muted)}
+
+@media (max-width:720px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .span2{grid-column:1/-1}
+  #report{padding:8mm 6mm;font-size:10pt}
+  .r-info{grid-template-columns:1fr}
+  .diet{grid-template-columns:1fr}
+}
+@page{size:A4;margin:12mm 11mm 13mm}
+@media print{
+  body{background:#fff}
+  .no-print{display:none!important}
+  .paper-wrap{padding:0}
+  #report{box-shadow:none;width:auto;padding:0;margin:0;font-size:10.3pt}
+  #report h2{break-after:avoid;page-break-after:avoid}
+  .r-info{grid-template-columns:1.3fr 1fr 1fr}
+  .diet{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="app no-print">
+  <header>
+    <div class="brand">QUANG SLIMFIT COACH</div>
+    <h1>Tạo báo cáo sức khỏe & phác đồ Nutrilite</h1>
+    <p class="lead">Tải file chỉ số đo của khách (PDF, HTML, TXT) hoặc dán chữ vào, kiểm tra lại bảng chỉ số, chọn sản phẩm, rồi in / lưu PDF để gửi khách. Mọi dữ liệu chỉ xử lý trên máy của bạn, không gửi đi đâu.</p>
+  </header>
+
+  <section class="card">
+    <h2><span class="step">1</span>Thông tin khách hàng</h2>
+    <div class="grid">
+      <label class="span2">Họ và tên (ghi như muốn hiện trên báo cáo)<input id="c-name" placeholder="VD: Ông Nguyễn Văn Hòa"></label>
+      <label>Giới tính<select id="c-sex"><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></label>
+      <label>Tuổi<input id="c-age" type="number" inputmode="numeric" min="1" max="110" placeholder="72"></label>
+      <label>Chiều cao (cm)<input id="c-h" type="number" inputmode="decimal" placeholder="165"></label>
+      <label>Cân nặng (kg)<input id="c-w" type="number" inputmode="decimal" placeholder="55"></label>
+      <label>Ngày giờ đo<input id="c-date" placeholder="26/11/2026 – 11:48"></label>
+      <label>Xưng hô trong báo cáo<select id="c-call">
+        <option value="auto">Tự động theo tuổi</option><option>bác</option><option>anh</option><option>chị</option><option>cô</option><option>chú</option><option>bạn</option><option>em</option></select></label>
+      <label class="span2">Ghi chú thể trạng (không bắt buộc)<input id="c-note" placeholder="VD: Mỡ tích tụ mức cao"></label>
+      <label class="span2">Người tư vấn<input id="c-coach" value="Quang Slimfit Coach"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">2</span>Nhập chỉ số đo</h2>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn file chỉ số">
+      <b>Bấm để chọn file</b> hoặc kéo thả vào đây<br><span class="muted">Nhận PDF, HTML (file xuất từ máy đo), TXT. Ảnh chụp thì bạn dán chữ hoặc gõ tay vào bảng bên dưới.</span>
+      <input type="file" id="file" accept=".pdf,.html,.htm,.txt,.csv,.mht,.mhtml" hidden multiple>
+    </div>
+    <label>Hoặc dán chữ từ báo cáo máy đo (mỗi dòng: tên chỉ số – khoảng chuẩn – giá trị đo)
+      <textarea id="paste" placeholder="Độ nhớt máu      48.264 - 65.371      60.106
+Triglyceride: 5.726 (1.341–1.991)
+..."></textarea></label>
+    <div class="row">
+      <button class="primary" id="btn-parse">Đọc chỉ số từ chữ đã dán</button>
+      <button id="btn-sample">Dùng dữ liệu mẫu</button>
+      <button id="btn-clear">Xóa hết chỉ số</button>
+    </div>
+    <div id="parse-msg" class="msg" hidden></div>
+
+    <div class="row" style="justify-content:space-between">
+      <div class="muted" id="sum">Chưa có chỉ số nào.</div>
+      <div class="row">
+        <label style="flex-direction:row;align-items:center;gap:6px;font-weight:500"><input type="checkbox" id="only-bad" style="width:auto" checked> Chỉ hiện chỉ số lệch chuẩn</label>
+        <button class="small" id="btn-add">+ Thêm dòng</button>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table class="ed">
+        <thead><tr><th>Tên chỉ số</th><th>Chuẩn từ</th><th>đến</th><th>Giá trị đo</th><th>Kết quả</th><th>Nhóm hệ thống</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">3</span>Phác đồ sản phẩm Nutrilite</h2>
+    <p class="muted" style="margin:0">Máy tự gợi ý theo các chỉ số lệch chuẩn (xếp theo mức phù hợp). Bạn tích chọn sản phẩm muốn đưa vào và sửa liều dùng nếu cần. Sản phẩm thứ 5 trở đi sẽ ghi là “bổ sung kèm từ tháng thứ 2”.</p>
+    <div class="prods" id="prods"><p class="muted">Nhập chỉ số ở bước 2 để có gợi ý.</p></div>
+  </section>
+
+  <div class="sticky">
+    <button class="primary" id="btn-build">Tạo / cập nhật báo cáo ↓</button>
+    <button id="btn-print">In / Lưu PDF</button>
+    <button id="btn-pdf">Tải file PDF</button>
+  </div>
+</div>
+
+<div class="paper-wrap">
+  <p class="muted no-print" style="text-align:center;margin:0 0 10px">Báo cáo bên dưới bấm vào là sửa chữ trực tiếp được. Sửa xong bấm “In / Lưu PDF”. (Bấm “Tạo / cập nhật báo cáo” sẽ tạo lại từ đầu và mất phần đã sửa tay.)</p>
+  <article id="report" contenteditable="true" spellcheck="false"><div class="empty">Chưa có báo cáo. Điền thông tin, nhập chỉ số rồi bấm “Tạo / cập nhật báo cáo”.</div></article>
+</div>
+
+<script>
+/* =====================================================================
+   1) NHÓM HỆ THỐNG: từ khóa nhận diện tên chỉ số + ý nghĩa
+   (thứ tự quan trọng: nhóm đứng trước được ưu tiên khi trùng từ khóa)
+   ===================================================================== */
+const GROUPS=[
+  {id:'collagen',name:'Collagen',kw:['collagen'],w:1,
+   mean:'Thiếu hụt collagen làm suy yếu cấu trúc nâng đỡ của thành mạch, cơ bắp, khớp và da, khiến cơ thể nhanh lão hóa, dễ đau mỏi.'},
+  {id:'doc',name:'Độc tố & Kim loại nặng',kw:['kim loại','chì','thủy ngân','cadimi','cadmium','asen','arsen','nhôm','độc tố','thuốc trừ sâu','chất bảo quản','phẩm màu','tồn dư','lead','mercury'],w:1.05,
+   mean:'Độc tố / kim loại nặng tích tụ gây áp lực cho gan, thận và hệ thần kinh, làm giảm trí nhớ và sức đề kháng.'},
+  {id:'nao',name:'Não bộ & Thần kinh',kw:['não','bộ nhớ','trí nhớ','thần kinh','giấc ngủ','cảm xúc','tâm trạng','tiền đình','brain','memory'],w:1.05,
+   mean:'Tuần hoàn não và chức năng thần kinh suy giảm, dễ ảnh hưởng đến trí nhớ, giấc ngủ, sự tập trung và gây đau đầu, chóng mặt.'},
+  {id:'gan',name:'Gan – Mật',kw:['gan','mật','bilirubin','transaminase','alt','ast','ggt','liver','gallbladder'],w:1.2,
+   mean:'Mỡ tích tụ trong gan hoặc chức năng gan – mật suy giảm làm giảm khả năng chuyển hóa chất béo và thải độc của cơ thể.'},
+  {id:'duong',name:'Đường huyết & Chuyển hóa',kw:['insulin','đường máu','đường huyết','đường niệu','glucose','tụy','tuyến tụy','blood sugar'],w:1.25,
+   mean:'Khả năng điều hòa đường huyết đang rối loạn (tiết Insulin, đường máu, đường niệu), cần kiểm soát sớm để phòng biến chứng lên tim mạch, thận và mắt.'},
+  {id:'tim',name:'Tim mạch – Mỡ máu',kw:['triglycerid','triglyceride','cholesterol','lipoprotein','ldl','hdl','mỡ máu','nhớt máu','độ nhớt','mạch máu','xơ vữa','tim','cơ tim','mạch vành','tống máu','tưới máu','tuần hoàn','kháng trở','đàn hồi','huyết áp','lipid','cardio','coronary'],w:1.3,
+   mean:'Mỡ máu, độ nhớt máu hoặc khả năng bơm máu lệch chuẩn làm tăng gánh nặng cho tim, giảm lưu thông mạch vành và tăng nguy cơ xơ vữa động mạch.'},
+  {id:'than',name:'Thận – Tiết niệu',kw:['thận','acid uric','axit uric','uric','ure','urê','urobilinogen','protein niệu','nitơ','creatinin','bàng quang','tiết niệu','kidney'],w:1.2,
+   mean:'Thận đang chịu áp lực lọc lớn; nguy cơ tăng acid uric (gout), đạm niệu và giảm khả năng đào thải độc tố.'},
+  {id:'tienliet',name:'Tuyến tiền liệt & Sinh lý nam',kw:['tiền liệt','testosteron','testosterone','tinh dịch','tinh trùng','cương','sinh dục nam','sinh lý nam','prostate'],w:1.05,
+   mean:'Dấu hiệu viêm hoặc phì đại tuyến tiền liệt, suy giảm chức năng sinh lý theo tuổi, dễ gây tiểu đêm, tiểu khó.'},
+  {id:'phukhoa',name:'Phụ khoa & Nội tiết nữ',kw:['phụ khoa','kinh nguyệt','estrogen','progesteron','progesterone','vú','tuyến vú','buồng trứng','tử cung','âm đạo','gynecology'],w:1.05,
+   mean:'Nội tiết tố nữ và sức khỏe phụ khoa có biểu hiện mất cân bằng, dễ ảnh hưởng đến chu kỳ, da và tâm trạng.'},
+  {id:'xuong',name:'Xương khớp',kw:['xương','khớp','thấp khớp','phosphatase','loãng xương','cột sống','gai','thoái hóa','mật độ xương','canxi xương','sụn','bone','rheumat'],w:1.1,
+   mean:'Dấu hiệu thoái hóa khớp, giảm mật độ xương và nguy cơ loãng xương, dễ đau mỏi xương khớp khi vận động.'},
+  {id:'tieuhoa',name:'Tiêu hóa – Hấp thu',kw:['dạ dày','ruột','ruột non','ruột già','đại tràng','tá tràng','tiêu hóa','nhu động','hấp thu','pepsin','lợi khuẩn','táo bón','gastro','intestin'],w:1.1,
+   mean:'Tiêu hóa và hấp thu kém khiến cơ thể không tận dụng được dưỡng chất từ thức ăn, dễ đầy bụng, táo bón và thiếu vi chất.'},
+  {id:'phoi',name:'Hô hấp – Phổi',kw:['phổi','hô hấp','khí quản','phế quản','dung tích sống','oxy','lung'],w:1,
+   mean:'Chức năng hô hấp giảm, phổi trao đổi oxy kém, dễ hụt hơi và mệt khi gắng sức.'},
+  {id:'mat',name:'Mắt',kw:['mắt','thị lực','võng mạc','thủy tinh thể','quầng thâm','túi mắt','eye'],w:1,
+   mean:'Thị lực và các cấu trúc của mắt có dấu hiệu suy giảm, dễ mỏi mắt, khô mắt, nhìn mờ.'},
+  {id:'da',name:'Da',kw:['da','sắc tố','nếp nhăn','độ ẩm','keratin','bã nhờn','skin'],w:1,
+   mean:'Da thiếu ẩm, giảm đàn hồi và khả năng tái tạo, dễ lão hóa sớm, nám sạm.'},
+  {id:'miendich',name:'Miễn dịch',kw:['miễn dịch','lympho','amidan','lách','tuyến ức','kháng thể','dị ứng','immune'],w:1.05,
+   mean:'Hệ miễn dịch suy yếu, cơ thể dễ mắc viêm nhiễm, dị ứng và hồi phục chậm sau ốm.'},
+  {id:'noitiet',name:'Nội tiết',kw:['giáp','tuyến giáp','nội tiết','thượng thận','tuyến yên','hormone','tuyến tùng','thyroid'],w:1.05,
+   mean:'Các tuyến nội tiết hoạt động mất cân bằng, ảnh hưởng đến chuyển hóa, cân nặng và năng lượng.'},
+  {id:'beophi',name:'Chuyển hóa mỡ – Béo phì',kw:['béo phì','mỡ','mỡ dưới da','chuyển hóa mỡ','lipid bất thường','obesity'],w:1.05,
+   mean:'Chuyển hóa mỡ kém, mỡ tích tụ dưới da và vùng bụng, tăng nguy cơ rối loạn chuyển hóa.'},
+  {id:'vichat',name:'Vitamin – Khoáng chất – Vi chất',kw:['vitamin','selen','selenium','kẽm','sắt','canxi','magie','magiê','đồng','iốt','i-ốt','kali','natri','mangan','crom','coban','axit folic','acid folic','folic','axit amin','acid amin','lysin','lysine','methionin','tryptophan','coenzyme','axit béo','biotin','niacin','khoáng'],w:1,
+   mean:'Thiếu hụt vitamin, khoáng chất hoặc axit amin thiết yếu làm giảm năng lượng, sức đề kháng và khả năng chống oxy hóa của tế bào.'},
+  {id:'khac',name:'Chỉ số khác',kw:[],w:.9,mean:'Một số chỉ số khác lệch chuẩn, cần theo dõi thêm ở lần đo sau.'}
+];
+const GMAP=Object.fromEntries(GROUPS.map(g=>[g.id,g]));
+
+/* =====================================================================
+   2) DANH MỤC SẢN PHẨM NUTRILITE (sửa tên / công dụng / liều dùng tại đây)
+   groups: nhóm hệ thống sản phẩm hỗ trợ (số càng lớn càng phù hợp)
+   kw: từ khóa chỉ số cụ thể để nêu tên chỉ số trong cột "Công dụng"
+   ===================================================================== */
+const PRODUCTS=[
+  {id:'dx',name:'Nutrilite Double X',tag:'Dinh dưỡng nền tảng',base:true,
+   groups:{vichat:3,miendich:2,duong:1,gan:1,da:1,mat:1,tienliet:1,phukhoa:1,noitiet:1,doc:1,phoi:1,nao:1,khac:1},
+   kw:['vitamin','selen','kẽm','khoáng','axit folic','đồng','mangan','crom','iốt','chống oxy hóa'],
+   desc:'Bổ sung 12 vitamin, 10 khoáng chất và dưỡng chất thực vật từ 22 loại rau củ quả, giúp chống oxy hóa, bù đắp vi chất thiếu hụt và hỗ trợ chuyển hóa',
+   dose:'2 lần/ngày (sáng và trưa), mỗi lần 1 bộ 3 viên, uống ngay sau bữa ăn.'},
+  {id:'o3',boost:1.3,name:'Nutrilite Omega-3',tag:'EPA & DHA',
+   groups:{tim:3,gan:2,nao:2,xuong:1,mat:1,da:1,beophi:1,duong:.5},
+   kw:['triglycerid','cholesterol','mỡ trong gan','mỡ gan','nhớt máu','bộ nhớ','trí nhớ','mạch máu','thấp khớp','axit béo','xơ vữa'],
+   desc:'Cung cấp EPA & DHA giúp hỗ trợ giảm mỡ máu, giảm mỡ trong gan, bảo vệ thành mạch, kháng viêm khớp và nuôi dưỡng tế bào não',
+   dose:'2–3 viên/ngày, uống ngay sau bữa ăn.',
+   doseHeavy:'4–5 viên/ngày (chia làm 2–3 lần, uống ngay sau các bữa ăn trong ngày).'},
+  {id:'q10',name:'Nutrilite Heart Health CoQ10',tag:'Coenzyme Q10',
+   groups:{tim:3,nao:.5},
+   kw:['cơ tim','tống máu','mạch vành','tưới máu','coenzyme'],boost:1.1,
+   desc:'Bổ sung Coenzyme Q10 tăng năng lượng cho tế bào cơ tim, hỗ trợ sức co bóp của tim và lưu thông mạch vành',
+   dose:'1–2 viên/ngày, uống trong hoặc ngay sau bữa ăn sáng/trưa.'},
+  {id:'fiber',boost:0.9,name:'Nutrilite Fiber Powder',tag:'Chất xơ hòa tan',
+   groups:{tieuhoa:3,duong:2,beophi:2,doc:2,tim:1,gan:1},
+   kw:['nhu động','đường máu','đường huyết','triglycerid','cholesterol','chì','kim loại','độc tố','táo bón','ruột già','đại tràng'],
+   desc:'Chất xơ hòa tan giúp tăng nhu động ruột, làm chậm hấp thu đường và mỡ, hỗ trợ kiểm soát đường máu, mỡ máu và đào thải độc tố',
+   dose:'1–2 gói/ngày, pha với 250ml nước lọc, uống trước bữa ăn chính 15–20 phút.'},
+  {id:'pro',boost:1.1,name:'Nutrilite Balanced Health Probiotic',tag:'Lợi khuẩn',
+   groups:{tieuhoa:3,miendich:2},
+   kw:['hấp thu','ruột non','dạ dày','lợi khuẩn','miễn dịch','tiêu hóa'],
+   desc:'Bổ sung lợi khuẩn giúp cân bằng hệ vi sinh đường ruột, cải thiện tiêu hóa – hấp thu và tăng cường miễn dịch',
+   dose:'1 gói/ngày vào buổi sáng trước khi ăn.'},
+  {id:'cmd',boost:1.2,name:'Nutrilite Cal Mag D Plus',tag:'Canxi – Magiê – Vitamin D3',
+   groups:{xuong:3,noitiet:.5},
+   kw:['canxi','magie','magiê','vitamin d','phosphatase','thấp khớp','mật độ','loãng xương','xương','khớp'],
+   desc:'Cung cấp Canxi từ rong biển, Magiê và Vitamin D3 giúp xương chắc khỏe, hỗ trợ mật độ xương, giảm đau mỏi khớp và hỗ trợ co cơ',
+   dose:'2–3 viên/ngày, chia đều sau các bữa ăn sáng, trưa, tối để tối ưu hấp thu.'},
+  {id:'bioc',boost:0.6,name:'Nutrilite Bio C Plus',tag:'Vitamin C từ sơ ri',
+   groups:{miendich:3,collagen:2,da:2,phoi:1},
+   kw:['vitamin c','collagen','miễn dịch','da'],
+   desc:'Vitamin C từ quả sơ ri giúp tăng sức đề kháng, chống oxy hóa và hỗ trợ cơ thể tổng hợp collagen cho mạch máu, khớp và da',
+   dose:'1 viên/ngày, uống sau bữa ăn sáng.'},
+  {id:'natb',boost:0.8,name:'Nutrilite Natural B',tag:'Vitamin nhóm B',
+   groups:{nao:2,vichat:1},
+   kw:['vitamin b','b1','b2','b3','b6','b12','niacin','biotin','axit pantothenic','thần kinh','bộ nhớ','giấc ngủ'],
+   desc:'Bổ sung vitamin nhóm B hỗ trợ hệ thần kinh, chuyển hóa năng lượng, giảm mệt mỏi, cải thiện trí nhớ và giấc ngủ',
+   dose:'1 viên/ngày, uống sau bữa ăn sáng.'},
+  {id:'plant',boost:0.6,name:'Nutrilite All Plant Protein',tag:'Đạm thực vật',
+   groups:{collagen:2,miendich:1,xuong:.5},
+   kw:['axit amin','acid amin','lysin','collagen','tổ chức cơ','cơ bắp'],
+   desc:'Đạm thực vật dễ hấp thu, cung cấp axit amin thiết yếu giúp tái tạo cơ bắp, collagen và nâng sức đề kháng',
+   dose:'1–2 muỗng/ngày pha với nước ấm, dùng vào bữa sáng.',
+   doseLow:'Liều thấp 1 muỗng/ngày vào buổi sáng (xem lưu ý về đạm bên dưới).'},
+  {id:'garlic',boost:0.6,name:'Nutrilite Garlic Heart Care',tag:'Tinh chất tỏi',
+   groups:{tim:1.5,miendich:1},
+   kw:['cholesterol','huyết áp','nhớt máu','kháng trở','mạch máu'],
+   desc:'Tinh chất tỏi hỗ trợ duy trì mức cholesterol và huyết áp khỏe mạnh, tăng cường lưu thông máu',
+   dose:'1 viên/ngày, uống sau bữa ăn.'},
+  {id:'iron',name:'Nutrilite Iron Folic',tag:'Sắt & Axit folic',
+   groups:{},
+   kw:['sắt','axit folic','acid folic','folic','thiếu máu','hồng cầu','hemoglobin'],
+   desc:'Bổ sung sắt và axit folic hỗ trợ tạo máu, giảm mệt mỏi, hoa mắt do thiếu máu',
+   dose:'1 viên/ngày, uống sau bữa ăn sáng.'},
+  {id:'lutein',name:'Nutrilite Lutein',tag:'Bổ mắt',
+   groups:{mat:3},
+   kw:['mắt','thị lực','võng mạc','thủy tinh thể'],
+   desc:'Bổ sung Lutein giúp bảo vệ võng mạc, giảm mỏi mắt và hỗ trợ thị lực',
+   dose:'1 viên/ngày, uống sau bữa ăn.'}
+];
+const MAX_PHASE1=4; // số sản phẩm giai đoạn 1; từ sản phẩm thứ 5 ghi "bổ sung kèm tháng thứ 2"
+
+/* =====================================================================
+   3) DỮ LIỆU MẪU (để thử nhanh)
+   ===================================================================== */
+const SAMPLE_INFO={name:'Ông Hòa',sex:'Nam',age:72,h:165,w:55,date:'26/11/2026 – 11:48',note:'Mỡ tích tụ mức cao'};
+const SAMPLE=`Triglyceride: 5.726 (1.341–1.991)
+Mỡ trong gan: 0.672 (0.097–0.419)
+Nhu cầu tưới máu cơ tim: 0.693 (0.192–0.412)
+Sức tống máu thất trái: 0.893 (1.554–1.988)
+Áp lực tưới máu mạch vành: 10.783 (11.719–18.418)
+Độ nhớt máu      48.264 - 65.371      60.106
+Hệ số tiết Insulin: 1.444 (2.967–3.528)
+Hệ số đường máu: 9.406 (2.163–7.321)
+Hệ số đường niệu: 2.934 (2.204–2.819)
+Chỉ số Acid Uric: 3.271 (1.435–1.987)
+Chỉ số Protein niệu: 5.714 (1.571–4.079)
+Viêm tiền liệt tuyến: 5.530 (2.213–2.717)
+Hệ số thấp khớp: 17.190 (4.023–11.627)
+Phosphatase kiềm xương: 0.206 (0.433–0.796)
+Collagen tim mạch: 1.979 (3.586–4.337)
+Collagen tổ chức cơ: 3.186 (6.552–8.268)
+Nhu động dạ dày: 53.437 (58.425–61.213)
+Hấp thu ruột non: 2.239 (3.572–6.483)
+Vitamin B1: 0.965 (2.124–4.192)
+Selenium: 0.647 (0.847–2.045)
+Chỉ số bộ nhớ: 0.210 (0.442–0.817)
+Kim loại nặng (Chì): 1.507 (0.052–0.643)`;
+
+/* =====================================================================
+   TIỆN ÍCH
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=s=>{if(s===''||s==null)return NaN;s=String(s).trim().replace(/\s/g,'');if(s.includes(',')&&!s.includes('.'))s=s.replace(',','.');else s=s.replace(/,/g,'');return parseFloat(s)};
+const low=s=>String(s).toLowerCase().normalize('NFC');
+function hasWord(text,kw){
+  const t=low(text),k=low(kw);let i=t.indexOf(k);
+  while(i>=0){
+    const b=t[i-1],a=t[i+k.length];
+    const isL=c=>c&&/[\p{L}\p{N}]/u.test(c);
+    if(!isL(b)&&(!isL(a)||k.length>=5))return true;
+    i=t.indexOf(k,i+1);
+  }
+  return false;
+}
+function guessGroup(name){
+  for(const g of GROUPS){if(g.kw.some(k=>hasWord(name,k)))return g.id}
+  return 'khac';
+}
+
+/* =====================================================================
+   TRẠNG THÁI
+   ===================================================================== */
+let rows=[];          // {name,lo,hi,val,group,auto}
+let picks={};         // id sản phẩm -> true/false do người dùng tự chọn
+let doses={};         // id sản phẩm -> liều đã sửa
+const STORE='bao-cao-nutrilite-v1';
+
+function evalRow(r){
+  const lo=num(r.lo),hi=num(r.hi),v=num(r.val);
+  if([lo,hi,v].some(isNaN)||hi<lo)return {st:'?',dev:0};
+  const w=(hi-lo)||Math.abs(hi)||1;
+  if(v>hi)return {st:'hi',dev:(v-hi)/w};
+  if(v<lo)return {st:'lo',dev:(lo-v)/w};
+  return {st:'ok',dev:0};
+}
+const sevTxt=d=>d<.25?'nhẹ':d<1?'vừa':'nặng';
+
+/* =====================================================================
+   ĐỌC CHỈ SỐ TỪ CHỮ
+   ===================================================================== */
+function parseText(text){
+  const NUM='\\d+(?:[.,]\\d+)?';
+  const rangeOnly=new RegExp('^\\s*\\(?\\s*'+NUM+'\\s*[-–—~]\\s*'+NUM+'\\s*\\)?\\s*$');
+  const lines=[];
+  for(let L of text.replace(/\r/g,'').replace(/ /g,' ').split('\n')){
+    if(!L.trim())continue;
+    if(rangeOnly.test(L)&&lines.length){lines[lines.length-1]+=' '+L.trim();continue}
+    lines.push(L);
+  }
+  const rangeRe=new RegExp('('+NUM+')\\s*[-–—~]\\s*('+NUM+')');
+  const standalone=/(?<![\p{L}\p{N}.,])(\d+(?:[.,]\d+)?)(?![\p{L}\p{N}])/gu;
+  const out=[],seen=new Set();
+  for(const L of lines){
+    if(/\d{1,2}\/\d{1,2}\/\d{2,4}/.test(L)||/page\s*\d+\s*(of|\/)/i.test(L)||/trang\s*\d+\s*\//i.test(L))continue;
+    const m=rangeRe.exec(L);if(!m)continue;
+    const before=L.slice(0,m.index),after=L.slice(m.index+m[0].length);
+    let name,val;
+    standalone.lastIndex=0;const nb=standalone.exec(before);
+    if(nb){name=before.slice(0,nb.index);val=nb[1]}
+    else{name=before;standalone.lastIndex=0;const na=standalone.exec(after);if(!na)continue;val=na[1]}
+    const chunks=name.split(/\s{2,}|\t|•|\||·|;/).map(s=>s.trim()).filter(Boolean);
+    name=(chunks.pop()||'').replace(/^[\-\*\d.)\s]+(?=\p{L})/u,'').replace(/[\s:：(\[=]+$/,'').trim();
+    if((name.match(/\p{L}/gu)||[]).length<2||/^\p{Ll}/u.test(name))continue;
+    const lo=m[1],hi=m[2];
+    if(num(lo)>num(hi))continue;
+    const key=low(name);if(seen.has(key))continue;seen.add(key);
+    out.push({name,lo,hi,val,group:guessGroup(name),auto:true});
+  }
+  return out;
+}
+
+async function readPdf(file){
+  if(!window.pdfjsLib){
+    await new Promise((ok,bad)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';s.onload=ok;s.onerror=()=>bad(new Error('Không tải được thư viện đọc PDF (cần mạng).'));document.head.appendChild(s)});
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  }
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  let text='';
+  for(let p=1;p<=pdf.numPages;p++){
+    const tc=await (await pdf.getPage(p)).getTextContent();
+    const items=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width}));
+    items.sort((a,b)=>b.y-a.y||a.x-b.x);
+    const lines=[];
+    for(const it of items){
+      const L=lines.find(l=>Math.abs(l.y-it.y)<3);
+      if(L)L.items.push(it);else lines.push({y:it.y,items:[it]});
+    }
+    lines.sort((a,b)=>b.y-a.y);
+    for(const l of lines){
+      l.items.sort((a,b)=>a.x-b.x);
+      let s='',end=null;
+      for(const it of l.items){
+        if(end!==null){const gap=it.x-end;s+=gap>12?'    ':(gap>1.5&&!s.endsWith(' ')&&!it.s.startsWith(' ')?' ':'')}
+        s+=it.s;end=it.x+it.w;
+      }
+      text+=s+'\n';
+    }
+  }
+  return text;
+}
+async function readHtml(file){
+  const doc=new DOMParser().parseFromString(await file.text(),'text/html');
+  const trs=[...doc.querySelectorAll('tr')];
+  if(trs.length)return trs.map(tr=>[...tr.children].map(td=>td.textContent.replace(/\s+/g,' ').trim()).join('    ')).join('\n');
+  doc.querySelectorAll('br,p,div,li,h1,h2,h3,h4').forEach(e=>e.append('\n'));
+  return doc.body?doc.body.textContent:'';
+}
+async function handleFiles(files){
+  let added=0,errs=[];
+  for(const f of files){
+    try{
+      let text;
+      if(/\.pdf$/i.test(f.name)||f.type==='application/pdf')text=await readPdf(f);
+      else if(/\.(html?|mht|mhtml)$/i.test(f.name))text=await readHtml(f);
+      else if(/^image\//.test(f.type)){errs.push(f.name+': ảnh chưa đọc tự động được, hãy dán chữ hoặc gõ tay');continue}
+      else text=await f.text();
+      added+=mergeRows(parseText(text));
+    }catch(e){errs.push(f.name+': '+e.message)}
+  }
+  showMsg(added?`Đã đọc được ${added} chỉ số. Bạn kiểm tra lại bảng bên dưới (tên, khoảng chuẩn, giá trị) trước khi tạo báo cáo.`+(errs.length?' Lỗi: '+errs.join('; '):''):'Không tìm thấy chỉ số nào. '+(errs.join('; ')||'Hãy thử dán chữ vào ô bên dưới hoặc gõ tay.'),!added);
+}
+function mergeRows(list){
+  const have=new Set(rows.map(r=>low(r.name)));let n=0;
+  for(const r of list){if(!have.has(low(r.name))){rows.push(r);n++}}
+  onRowsChanged();return n;
+}
+function showMsg(t,bad){const m=$('parse-msg');m.hidden=false;m.textContent=t;m.classList.toggle('bad',!!bad)}
+
+/* =====================================================================
+   BẢNG CHỈ SỐ (sửa được)
+   ===================================================================== */
+function renderRows(){
+  const only=$('only-bad').checked;
+  const opts=GROUPS.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  const html=rows.map((r,i)=>{
+    const e=evalRow(r);
+    if(only&&e.st==='ok')return'';
+    const pill=e.st==='hi'?`<span class="pill hi">↑ Cao (${sevTxt(e.dev)})</span>`:e.st==='lo'?`<span class="pill lo">↓ Thấp (${sevTxt(e.dev)})</span>`:e.st==='ok'?'<span class="pill ok">Bình thường</span>':'<span class="muted">thiếu số</span>';
+    return `<tr data-i="${i}"><td><input data-k="name" value="${esc(r.name)}" style="min-width:190px"></td>
+      <td class="n"><input data-k="lo" value="${esc(r.lo)}" inputmode="decimal"></td>
+      <td class="n"><input data-k="hi" value="${esc(r.hi)}" inputmode="decimal"></td>
+      <td class="n"><input data-k="val" value="${esc(r.val)}" inputmode="decimal"></td>
+      <td>${pill}</td>
+      <td><select data-k="group">${opts.replace(`value="${r.group}"`,`value="${r.group}" selected`)}</select></td>
+      <td><button class="small" data-del="${i}" title="Xóa dòng" aria-label="Xóa dòng">✕</button></td></tr>`;
+  }).join('');
+  $('rows').innerHTML=html||`<tr><td colspan="7" class="muted" style="padding:14px">${rows.length?'Tất cả chỉ số đều bình thường (bỏ tích “Chỉ hiện chỉ số lệch chuẩn” để xem).':'Chưa có chỉ số. Tải file, dán chữ, hoặc bấm “+ Thêm dòng”.'}</td></tr>`;
+  const bad=rows.filter(r=>['hi','lo'].includes(evalRow(r).st)).length;
+  $('sum').textContent=rows.length?`${rows.length} chỉ số · ${bad} chỉ số lệch chuẩn`:'Chưa có chỉ số nào.';
+}
+$('rows').addEventListener('input',e=>{
+  const tr=e.target.closest('tr'),k=e.target.dataset.k;if(!tr||!k)return;
+  const r=rows[+tr.dataset.i];r[k]=e.target.value;
+  if(k==='name'&&r.auto)r.group=guessGroup(r.name);
+  if(k==='group')r.auto=false;
+  save();
+  // cập nhật ô kết quả tại chỗ, không vẽ lại để khỏi mất con trỏ
+  const ev=evalRow(r);tr.children[4].innerHTML=ev.st==='hi'?`<span class="pill hi">↑ Cao (${sevTxt(ev.dev)})</span>`:ev.st==='lo'?`<span class="pill lo">↓ Thấp (${sevTxt(ev.dev)})</span>`:ev.st==='ok'?'<span class="pill ok">Bình thường</span>':'<span class="muted">thiếu số</span>';
+  if(k==='name'&&r.auto)tr.querySelector('select').value=r.group;
+  renderProducts();
+});
+$('rows').addEventListener('change',()=>renderRows());
+$('rows').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!=null){rows.splice(+d,1);onRowsChanged()}});
+$('btn-add').onclick=()=>{rows.unshift({name:'',lo:'',hi:'',val:'',group:'khac',auto:true});$('only-bad').checked=false;onRowsChanged();$('rows').querySelector('input').focus()};
+$('only-bad').onchange=renderRows;
+function onRowsChanged(){renderRows();renderProducts();save()}
+
+/* =====================================================================
+   PHÂN TÍCH
+   ===================================================================== */
+function analyze(){
+  const bad=rows.map(r=>({...r,...evalRow(r)})).filter(r=>r.st==='hi'||r.st==='lo');
+  const byG={};
+  for(const r of bad){(byG[r.group]||(byG[r.group]={g:GMAP[r.group]||GMAP.khac,items:[],score:0})).items.push(r)}
+  for(const k in byG){const b=byG[k];b.items.sort((a,c)=>c.dev-a.dev);b.score=b.items.reduce((s,r)=>s+1+Math.min(r.dev,3),0)*b.g.w}
+  const groups=Object.values(byG).sort((a,b)=>b.score-a.score);
+  const has=id=>!!byG[id];
+  const kidneyHigh=bad.some(r=>r.group==='than'&&r.st==='hi'&&/uric|protein|ure|urê|creatinin|nitơ/i.test(r.name));
+  const heartHeavy=byG.tim&&byG.tim.items.some(r=>r.dev>=1);
+  // chấm điểm sản phẩm
+  const prods=PRODUCTS.map(p=>{
+    let score=0;const rel=[],relG=[];
+    for(const r of bad){
+      const gw=p.groups[r.group]||0;
+      const kwHit=p.kw.some(k=>hasWord(r.name,k));
+      if(gw||kwHit){score+=(gw+(kwHit?1.5:0))*(1+Math.min(r.dev,2))*(GMAP[r.group]||GMAP.khac).w;if(kwHit)rel.push(r);else if(gw>=2)relG.push(r)}
+    }
+    score*=p.boost||1;
+    if(!rel.length)rel.push(...relG);
+    if(p.id==='plant'&&kidneyHigh)score*=.35;
+    rel.sort((a,b)=>b.dev-a.dev);
+    let dose=p.dose;
+    if(p.id==='o3'&&heartHeavy)dose=p.doseHeavy;
+    if(p.id==='plant'&&kidneyHigh)dose=p.doseLow;
+    return {...p,score,rel:rel.slice(0,4),autoDose:dose};
+  }).filter(p=>p.score>0||p.base&&bad.length);
+  prods.sort((a,b)=>(b.base?1e9:b.score)-(a.base?1e9:a.score));
+  prods.forEach((p,i)=>p.autoOn=p.base||i<=MAX_PHASE1+1);
+  return {bad,groups,has,kidneyHigh,prods};
+}
+
+/* =====================================================================
+   SẢN PHẨM (bước 3)
+   ===================================================================== */
+function renderProducts(){
+  const A=analyze();
+  if(!A.bad.length){$('prods').innerHTML='<p class="muted">Chưa có chỉ số lệch chuẩn nào để gợi ý sản phẩm.</p>';return}
+  const shown=new Set(A.prods.map(p=>p.id));
+  const extra=PRODUCTS.filter(p=>!shown.has(p.id)).map(p=>({...p,score:0,rel:[],autoDose:p.dose,autoOn:false}));
+  $('prods').innerHTML=[...A.prods,...extra].map(p=>{
+    const on=picks[p.id]??p.autoOn;
+    const why=p.rel.length?'Liên quan: '+p.rel.map(r=>esc(r.name)).join(', '):(p.base?'Nền tảng vi chất cho mọi phác đồ':(p.score?'Hỗ trợ thêm cho nhóm chỉ số liên quan':'Không có chỉ số liên quan – thêm nếu bạn muốn'));
+    return `<div class="prod${on?' on':''}" data-id="${p.id}">
+      <input type="checkbox" ${on?'checked':''} aria-label="Chọn ${esc(p.name)}">
+      <div><span class="t">${esc(p.name)}</span> <span class="muted">· ${esc(p.tag)}</span><div class="why">${why}</div></div>
+      <label class="dose" style="font-weight:500">Liều dùng<input value="${esc(doses[p.id]??p.autoDose)}" data-dose></label>
+    </div>`;
+  }).join('');
+}
+$('prods').addEventListener('change',e=>{
+  const box=e.target.closest('.prod');if(!box)return;
+  if(e.target.type==='checkbox'){picks[box.dataset.id]=e.target.checked;box.classList.toggle('on',e.target.checked);save()}
+});
+$('prods').addEventListener('input',e=>{const box=e.target.closest('.prod');if(box&&e.target.dataset.dose!==undefined){doses[box.dataset.id]=e.target.value;save()}});
+
+/* =====================================================================
+   TẠO BÁO CÁO
+   ===================================================================== */
+function info(){
+  const age=+$('c-age').value||0;
+  let call=$('c-call').value;
+  if(call==='auto')call=age>=55?'bác':age>=30?($('c-sex').value==='Nữ'?'chị':'anh'):'bạn';
+  return {name:$('c-name').value.trim()||'Khách hàng',sex:$('c-sex').value,age,h:num($('c-h').value),w:num($('c-w').value),
+    date:$('c-date').value.trim(),note:$('c-note').value.trim(),coach:$('c-coach').value.trim(),call};
+}
+const fmtNum=s=>esc(String(s).trim());
+function itemLi(r){return `<li>${esc(r.name)}: <span class="${r.st==='hi'?'up':'down'}">${fmtNum(r.val)} ${r.st==='hi'?'↑':'↓'}</span> <span class="rng">(${fmtNum(r.lo)}–${fmtNum(r.hi)})</span></li>`}
+function joinVN(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' và '+a[a.length-1]}
+
+function buildReport(){
+  const I=info(),A=analyze(),x=I.call,X=x[0].toUpperCase()+x.slice(1);
+  if(!A.bad.length){$('report').innerHTML='<div class="empty">Chưa có chỉ số lệch chuẩn nào. Hãy nhập chỉ số ở bước 2.</div>';return}
+  const has=A.has;
+  const bmi=I.h&&I.w?(I.w/((I.h/100)**2)):0;
+  const bmiTxt=bmi?` · BMI ${bmi.toFixed(1).replace('.',',')}`:'';
+  const body=[(I.h?I.h+' cm':''),(I.w?I.w+' kg':'')].filter(Boolean).join(' / ');
+  const gNames=A.groups.map(b=>b.g.name.toLowerCase());
+
+  // I. tổng quan
+  const MAXI=7;
+  const overview=A.groups.map((b,i)=>{
+    const items=b.items.slice(0,MAXI).map(itemLi).join('');
+    const more=b.items.length>MAXI?`<li class="rng">và ${b.items.length-MAXI} chỉ số khác</li>`:'';
+    return `<tr><td class="grp">${esc(b.g.name)}${i===0?'<small>(Ưu tiên cao nhất)</small>':''}</td><td><ul>${items}${more}</ul></td><td>${esc(b.g.mean)}</td></tr>`;
+  }).join('');
+
+  // II. sản phẩm
+  const chosen=A.prods.concat(PRODUCTS.filter(p=>!A.prods.some(q=>q.id===p.id)).map(p=>({...p,score:0,rel:[],autoDose:p.dose,autoOn:false})))
+    .filter(p=>picks[p.id]??p.autoOn);
+  const prodRows=chosen.map((p,i)=>{
+    const phase2=i>=MAX_PHASE1?'<small><br>(Bổ sung kèm từ tháng thứ 2)</small>':'';
+    const rel=p.rel.length?` – hỗ trợ cải thiện ${joinVN(p.rel.map(r=>`${esc(r.name)} <b>[${fmtNum(r.val)}]</b>`))}`:'';
+    const dose=doses[p.id]??p.autoDose;
+    return `<tr><td class="pname"><b>${i+1}. ${esc(p.name)}</b><small>${esc(p.tag)}</small>${phase2}</td><td>${esc(p.desc)}${rel}.</td><td>${esc(dose)}</td></tr>`;
+  }).join('');
+  const top=A.groups.slice(0,3).map(b=>b.g.name.toLowerCase()),rest=A.groups.slice(3).map(b=>b.g.name.toLowerCase());
+  const plan=`${I.age?`Ở tuổi ${I.age}, p`:'P'}hác đồ tập trung ưu tiên ổn định <b>${esc(joinVN(top))}</b> trước${rest.length?`, kết hợp hỗ trợ ${esc(joinVN(rest))}`:''}:`;
+  const proteinNote=A.kidneyHigh?`<p class="r-note">*Lưu ý về đạm: Do các chỉ số ${esc(joinVN(A.bad.filter(r=>r.group==='than'&&r.st==='hi').map(r=>r.name+' ('+r.val+')')))} đang ở mức cao, nếu sử dụng Nutrilite All Plant Protein chỉ nên dùng liều thấp 1 muỗng/ngày vào buổi sáng, không lạm dụng đạm quá mức.</p>`:'';
+
+  // III. ăn uống
+  const yes=[],no=[];
+  if(has('duong')||has('beophi'))yes.push('<b>Tinh bột hấp thu chậm:</b> Thay cơm trắng bằng gạo lứt, yến mạch, khoai lang, ngô (bắp) để kiểm soát đường huyết'+(has('duong')?' và hỗ trợ tiết Insulin.':'.'));
+  if(has('tim')||has('gan')||has('doc')||has('beophi'))yes.push('<b>Rau xanh & thực phẩm giải độc:</b> Ăn nhiều rau lá xanh, nấm mèo (mộc nhĩ), nấm hương, bí ngô, rong biển giúp hạ mỡ máu, giảm mỡ gan'+(has('doc')?' và đào thải kim loại nặng, độc tố.':'.'));
+  else yes.push('<b>Rau xanh & trái cây ít ngọt:</b> Ăn đa dạng rau lá xanh, củ quả nhiều màu sắc để bổ sung vitamin, khoáng chất và chất chống oxy hóa.');
+  yes.push(has('than')?'<b>Đạm lành mạnh, ít purin:</b> Ưu tiên cá biển giàu Omega-3 (cá thu, cá trích, cá nục), ức gà bỏ da, lòng trắng trứng, đậu phụ; ăn vừa đủ, không ăn quá nhiều đạm.':'<b>Đạm lành mạnh:</b> Ưu tiên cá biển giàu Omega-3 (cá thu, cá trích, cá nục), ức gà bỏ da, trứng, đậu phụ, các loại đậu.');
+  if(has('xuong')||has('collagen'))yes.push('<b>Tái tạo collagen & chắc xương:</b> Món hầm từ sụn/gân (đã vớt sạch váng mỡ), cá nhỏ ăn cả xương, đậu phụ; kết hợp trái cây ít ngọt giàu Vitamin C (ổi, bưởi, cam) để tăng tạo collagen.');
+  if(has('tieuhoa'))yes.push('<b>Dễ tiêu, nuôi lợi khuẩn:</b> Sữa chua không đường, cháo/súp ấm mềm, chuối, đu đủ chín giúp dạ dày, ruột hấp thu tốt hơn.');
+  if(has('nao'))yes.push('<b>Dưỡng não:</b> Các loại hạt (óc chó, hạnh nhân), cá biển, trứng, rau lá xanh đậm giúp nuôi dưỡng tế bào thần kinh.');
+  if(has('than'))yes.push('<b>Hỗ trợ thận:</b> Bí đao, rau ngót, dưa leo, râu ngô giúp lợi tiểu nhẹ, hỗ trợ đào thải acid uric.');
+  if(has('mat'))yes.push('<b>Bổ mắt:</b> Cà rốt, bí đỏ, cải bó xôi, lòng đỏ trứng giàu lutein và beta-caroten.');
+  if(has('miendich')||has('phoi'))yes.push('<b>Tăng đề kháng:</b> Tỏi, rau củ nhiều màu, trái cây giàu Vitamin C; ăn chín uống sôi.');
+
+  if(has('duong')||has('tim')||has('beophi')||has('gan'))no.push('<b>Đồ ngọt & tinh bột tinh chế:</b> Cắt giảm đường, bánh kẹo, nước ngọt có gas, trái cây quá ngọt (nhãn, vải, sầu riêng, mít) để hạ mỡ máu'+(has('duong')?' và đường huyết.':'.'));
+  if(has('tim')||has('gan')||has('than')||has('beophi'))no.push('<b>Chất béo xấu & đồ mặn:</b> Kiêng mỡ động vật, nội tạng, đồ chiên rán ngập dầu, da gia cầm; nêm nếm nhạt để giảm tải cho tim và thận.');
+  if(has('than'))no.push('<b>Thực phẩm giàu purin:</b> Hạn chế thịt đỏ (bò, chó, cừu), nội tạng, hải sản có vỏ (tôm, cua, mực) nhằm kiểm soát acid uric.');
+  no.push('<b>Chất kích thích'+(has('tienliet')||has('tieuhoa')?' & đồ cay nóng':'')+':</b> '+(has('tienliet')||has('tieuhoa')?'Kiêng ớt, hạt tiêu, gừng nóng; ':'')+'bỏ rượu bia và thuốc lá để giảm viêm'+(has('tienliet')?' tuyến tiền liệt':'')+', bảo vệ gan và phổi.');
+  if(has('tieuhoa'))no.push('<b>Đồ lạnh, đồ sống, khó tiêu:</b> Hạn chế nước đá, gỏi, đồ tái, đồ nếp để bảo vệ dạ dày.');
+  if(has('doc'))no.push('<b>Thực phẩm nhiều chất bảo quản:</b> Đồ hộp, xúc xích, đồ ăn nhanh, rau quả không rõ nguồn gốc.');
+  if(has('xuong'))no.push('<b>Thứ làm mất canxi:</b> Hạn chế cà phê đậm, nước ngọt có gas và ăn quá mặn.');
+  if(no.length<2)no.push('<b>Đồ chế biến sẵn & ăn khuya:</b> Hạn chế mì gói, đồ chiên, ăn sau 20h.');
+
+  const life=[];
+  life.push(`<b>Quy tắc bữa ăn:</b> Chia nhỏ thành 4–5 bữa/ngày, ăn đúng giờ cố định, nhai thật kỹ${has('tieuhoa')?' và không ăn đồ lạnh để hỗ trợ dạ dày và ruột non hấp thu tốt nhất':''}.`);
+  life.push(`<b>Bổ sung nước hợp lý:</b> Uống đủ 1,5 – 2 lít nước ấm/ngày (chia nhỏ từng ngụm suốt cả ngày${I.age>=55?', hạn chế uống nhiều sau 19h tối':''})${has('than')||has('doc')?' giúp thận đào thải acid uric và độc tố hiệu quả':''}.`);
+  life.push(I.age>=60?'<b>Vận động & nghỉ ngơi:</b> Đi bộ chậm, tập dưỡng sinh hoặc thái cực quyền nhẹ nhàng 20 – 30 phút mỗi ngày; tránh ngồi lâu một chỗ; giữ tinh thần thư thái.':'<b>Vận động & nghỉ ngơi:</b> Vận động 30 – 45 phút/ngày, ít nhất 5 ngày/tuần (đi bộ nhanh, đạp xe, bơi, yoga); tránh ngồi lâu một chỗ.');
+  life.push('<b>Giấc ngủ:</b> Ngủ trước 23h, đủ 7 – 8 tiếng mỗi đêm để cơ thể phục hồi'+(has('nao')?' và cải thiện trí nhớ':'')+'.');
+  life.push(`<b>Tương tác thuốc:</b> Nếu ${x} đang dùng thuốc điều trị${has('duong')?' tiểu đường,':''} huyết áp hoặc mỡ máu theo đơn bệnh viện, cần uống các sản phẩm dinh dưỡng cách thuốc tây ít nhất 60 – 90 phút và hỏi ý kiến bác sĩ điều trị trước khi kết hợp.`);
+  life.push('<b>Theo dõi:</b> Đo lại chỉ số sau 1 – 3 tháng sử dụng để đánh giá hiệu quả và điều chỉnh phác đồ.');
+
+  const multi=A.groups.length>=3;
+  $('report').innerHTML=`
+  <div class="r-kicker">Hồ sơ tư vấn sức khỏe & dinh dưỡng chuyên biệt</div>
+  <h1>Đánh Giá Tổng Thể Chỉ Số & Phác Đồ Hỗ Trợ Nutrilite</h1>
+  <div class="r-info">
+    <div>Họ và tên: <b>${esc(I.name)}</b></div><div>Giới tính: <b>${esc(I.sex)}</b></div><div>Tuổi: <b>${I.age?I.age+' tuổi':'—'}</b></div>
+    <div>Thể trạng: <b>${esc(body||'—')}${bmiTxt}</b>${I.note?' ('+esc(I.note)+')':''}</div><div style="grid-column:span 2">Ngày đo kiểm tra: <b>${esc(I.date||new Date().toLocaleDateString('vi-VN'))}</b></div>
+  </div>
+  <div class="r-alert"><b>Lưu ý y khoa:</b> Báo cáo này phân tích xu hướng sức khỏe dựa trên chỉ số đo cộng hưởng từ lượng tử, không thay thế chẩn đoán y khoa.${I.age?` Ở độ tuổi ${I.age}`:''}${multi?' với nhiều chỉ số vượt ngưỡng':''}, ${x} nên thăm khám, làm xét nghiệm sinh hóa máu và siêu âm tổng quát tại bệnh viện để bác sĩ chẩn đoán chính xác và theo dõi điều trị.</div>
+
+  <h2>I. Tổng quan đánh giá các chỉ số sức khỏe lệch chuẩn</h2>
+  <p>Kết quả đo có <b>${A.bad.length} chỉ số lệch chuẩn</b>, tập trung ở ${A.groups.length} nhóm: ${esc(joinVN(gNames))}. ${multi?`Các rối loạn này thường liên quan với nhau theo dây chuyền, vì vậy ${x} cần cải thiện đồng thời dinh dưỡng, sinh hoạt và bổ sung vi chất đúng cách.`:''}</p>
+  <table class="r"><thead><tr><th>Nhóm hệ thống</th><th>Chỉ số bất thường (Đo / Chuẩn)</th><th>Ý nghĩa & xu hướng sức khỏe</th></tr></thead><tbody>${overview}</tbody></table>
+  <p class="rng" style="font-size:9pt"><span class="up">↑</span> cao hơn ngưỡng chuẩn · <span class="down">↓</span> thấp hơn ngưỡng chuẩn</p>
+
+  <h2>II. Phác đồ khuyến nghị sản phẩm Nutrilite & liều dùng</h2>
+  <p>${plan}</p>
+  <table class="r"><thead><tr><th style="width:24%">Sản phẩm Nutrilite</th><th>Công dụng theo chỉ số</th><th style="width:28%">Liều dùng & cách uống</th></tr></thead><tbody>${prodRows||'<tr><td colspan="3">Chưa chọn sản phẩm.</td></tr>'}</tbody></table>
+  ${proteinNote}
+
+  <h2>III. Chế độ ăn uống & thói quen sinh hoạt khuyến nghị</h2>
+  <div class="diet">
+    <div class="yes"><h3>✔ Nhóm thực phẩm NÊN TĂNG CƯỜNG</h3><ul>${yes.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+    <div class="no"><h3>✖ Nhóm thực phẩm CẦN KIÊNG / HẠN CHẾ</h3><ul>${no.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+  </div>
+  <div class="life"><h3>Nguyên tắc sinh hoạt hằng ngày</h3><ul>${life.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+
+  <div class="r-foot"><span>Hồ sơ tư vấn sức khỏe & dinh dưỡng – ${esc(I.name)}${I.age?` (${I.age} tuổi)`:''}</span><span>${I.coach?'Người tư vấn: '+esc(I.coach)+' · ':''}Lập ngày ${new Date().toLocaleDateString('vi-VN')}</span></div>`;
+  document.title='Bao cao suc khoe - '+I.name;
+}
+
+/* =====================================================================
+   NÚT, LƯU TẠM, KHỞI ĐỘNG
+   ===================================================================== */
+const drop=$('drop'),fileIn=$('file');
+drop.onclick=()=>fileIn.click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileIn.click()}};
+fileIn.onchange=()=>{handleFiles([...fileIn.files]);fileIn.value=''};
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>handleFiles([...e.dataTransfer.files]));
+$('btn-parse').onclick=()=>{const n=mergeRows(parseText($('paste').value));showMsg(n?`Đã đọc được ${n} chỉ số mới. Kiểm tra lại bảng bên dưới.`:'Không đọc được chỉ số nào mới. Mỗi dòng cần có tên, khoảng chuẩn dạng “a - b” và giá trị đo.',!n)};
+$('btn-sample').onclick=()=>{
+  const s=SAMPLE_INFO;$('c-name').value=s.name;$('c-sex').value=s.sex;$('c-age').value=s.age;$('c-h').value=s.h;$('c-w').value=s.w;$('c-date').value=s.date;$('c-note').value=s.note;
+  rows=[];picks={};doses={};$('paste').value=SAMPLE;mergeRows(parseText(SAMPLE));showMsg('Đã nạp dữ liệu mẫu. Bấm “Tạo / cập nhật báo cáo” để xem.');
+};
+$('btn-clear').onclick=()=>{if(rows.length&&!confirm('Xóa hết chỉ số và lựa chọn sản phẩm?'))return;rows=[];picks={};doses={};$('parse-msg').hidden=true;onRowsChanged()};
+$('btn-build').onclick=()=>{buildReport();$('report').scrollIntoView({behavior:'smooth'})};
+$('btn-print').onclick=()=>{if($('report').querySelector('.empty'))buildReport();window.print()};
+$('btn-pdf').onclick=async()=>{
+  if($('report').querySelector('.empty'))buildReport();
+  const b=$('btn-pdf');b.disabled=true;b.textContent='Đang tạo PDF…';
+  try{
+    if(!window.html2pdf)await new Promise((ok,bad)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js';s.onload=ok;s.onerror=()=>bad(new Error('Không tải được thư viện PDF (cần mạng). Hãy dùng nút “In / Lưu PDF”.'));document.head.appendChild(s)});
+    const el=$('report');el.classList.add('exporting');
+    const name=info().name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\w]+/g,'-');
+    await html2pdf().set({margin:[10,10,12,10],filename:`Bao-cao-suc-khoe-${name}.pdf`,image:{type:'jpeg',quality:.95},
+      html2canvas:{scale:2,useCORS:true,windowWidth:900},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+      pagebreak:{mode:['css','legacy'],avoid:['tr','.diet','.life','h2','.r-alert','.r-info']}}).from(el).save();
+    el.classList.remove('exporting');
+  }catch(e){alert(e.message)}
+  b.disabled=false;b.textContent='Tải file PDF';
+};
+
+const FIELDS=['c-name','c-sex','c-age','c-h','c-w','c-date','c-call','c-note','c-coach'];
+function save(){try{localStorage.setItem(STORE,JSON.stringify({rows,picks,doses,f:Object.fromEntries(FIELDS.map(id=>[id,$(id).value]))}))}catch(e){}}
+FIELDS.forEach(id=>$(id).addEventListener('input',save));
+try{const d=JSON.parse(localStorage.getItem(STORE)||'null');if(d){rows=d.rows||[];picks=d.picks||{};doses=d.doses||{};for(const id in d.f||{})if($(id))$(id).value=d.f[id]}}catch(e){}
+onRowsChanged();
+</script>
+<style>#report.exporting{box-shadow:none;width:190mm;padding:0;font-size:10pt}</style>
+</body>
+</html>
