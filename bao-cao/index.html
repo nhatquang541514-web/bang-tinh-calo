@@ -648,7 +648,7 @@ function buildReport(){
     <div>Họ và tên: <b>${esc(I.name)}</b></div><div>Giới tính: <b>${esc(I.sex)}</b></div><div>Tuổi: <b>${I.age?I.age+' tuổi':'—'}</b></div>
     ${body||I.note?`<div>Thể trạng: <b>${esc(body)}${bmiTxt}</b>${I.note?' ('+esc(I.note)+')':''}</div>`:''}<div style="grid-column:span ${body||I.note?2:3}">Ngày đo kiểm tra: <b>${esc(I.date||new Date().toLocaleDateString('vi-VN'))}</b></div>
   </div>
-  <div class="r-alert"><b>Lưu ý y khoa:</b> Báo cáo này phân tích xu hướng sức khỏe dựa trên chỉ số đo cộng hưởng từ lượng tử, không thay thế chẩn đoán y khoa.${I.age?` Ở độ tuổi ${I.age}`:''}${multi?' với nhiều chỉ số vượt ngưỡng':''}, ${x} nên thăm khám, làm xét nghiệm sinh hóa máu và siêu âm tổng quát tại bệnh viện để bác sĩ chẩn đoán chính xác và theo dõi điều trị.</div>
+  <div class="r-alert"><b>Lưu ý y khoa:</b> Báo cáo này phân tích xu hướng sức khỏe dựa trên chỉ số đo cộng hưởng từ lượng tử, không thay thế chẩn đoán y khoa.</div>
 
   <h2>I. Tổng quan đánh giá các chỉ số sức khỏe lệch chuẩn</h2>
   <p>Kết quả đo có <b>${A.bad.length} chỉ số lệch chuẩn</b>, tập trung ở ${A.groups.length} nhóm: ${esc(joinVN(gNames))}. ${multi?`Các rối loạn này thường liên quan với nhau theo dây chuyền, vì vậy ${x} cần cải thiện đồng thời dinh dưỡng, sinh hoạt và bổ sung vi chất đúng cách.`:''}</p>
