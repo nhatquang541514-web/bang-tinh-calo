@@ -130,7 +130,7 @@ td.pname small{color:#5d6a60}
       <input type="file" id="file" accept=".pdf,.html,.htm,.txt,.csv,.mht,.mhtml" hidden multiple>
     </div>
     <div class="grid">
-      <label class="span2">Tên khách<input id="c-name" placeholder="VD: Ông Hòa"></label>
+      <label class="span2">Tên khách<input id="c-name" placeholder="VD: Ông Nguyễn Văn A"></label>
       <label>Tuổi<input id="c-age" type="number" inputmode="numeric" min="1" max="110" placeholder="72"></label>
       <label>Giới tính<select id="c-sex"><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></label>
     </div>
@@ -300,29 +300,29 @@ const MAX_PHASE1=4; // số sản phẩm giai đoạn 1; từ sản phẩm thứ
 /* =====================================================================
    3) DỮ LIỆU MẪU (để thử nhanh)
    ===================================================================== */
-const SAMPLE_INFO={name:'Ông Hòa',sex:'Nam',age:72,h:165,w:55,date:'26/11/2026 – 11:48',note:'Mỡ tích tụ mức cao'};
-const SAMPLE=`Triglyceride: 5.726 (1.341–1.991)
-Mỡ trong gan: 0.672 (0.097–0.419)
-Nhu cầu tưới máu cơ tim: 0.693 (0.192–0.412)
-Sức tống máu thất trái: 0.893 (1.554–1.988)
-Áp lực tưới máu mạch vành: 10.783 (11.719–18.418)
-Độ nhớt máu      48.264 - 65.371      60.106
-Hệ số tiết Insulin: 1.444 (2.967–3.528)
-Hệ số đường máu: 9.406 (2.163–7.321)
-Hệ số đường niệu: 2.934 (2.204–2.819)
-Chỉ số Acid Uric: 3.271 (1.435–1.987)
-Chỉ số Protein niệu: 5.714 (1.571–4.079)
-Viêm tiền liệt tuyến: 5.530 (2.213–2.717)
-Hệ số thấp khớp: 17.190 (4.023–11.627)
-Phosphatase kiềm xương: 0.206 (0.433–0.796)
-Collagen tim mạch: 1.979 (3.586–4.337)
-Collagen tổ chức cơ: 3.186 (6.552–8.268)
-Nhu động dạ dày: 53.437 (58.425–61.213)
-Hấp thu ruột non: 2.239 (3.572–6.483)
-Vitamin B1: 0.965 (2.124–4.192)
-Selenium: 0.647 (0.847–2.045)
-Chỉ số bộ nhớ: 0.210 (0.442–0.817)
-Kim loại nặng (Chì): 1.507 (0.052–0.643)`;
+const SAMPLE_INFO={name:'Khách hàng mẫu',sex:'Nam',age:68,h:168,w:62,date:'01/12/2026 – 09:15',note:''};
+const SAMPLE=`Triglyceride: 5.484 (1.341–1.991)
+Mỡ trong gan: 0.616 (0.097–0.419)
+Nhu cầu tưới máu cơ tim: 0.718 (0.192–0.412)
+Sức tống máu thất trái: 0.801 (1.554–1.988)
+Áp lực tưới máu mạch vành: 10.876 (11.719–18.418)
+Độ nhớt máu      48.264 - 65.371      61.842
+Hệ số tiết Insulin: 1.397 (2.967–3.528)
+Hệ số đường máu: 8.408 (2.163–7.321)
+Hệ số đường niệu: 2.939 (2.204–2.819)
+Chỉ số Acid Uric: 2.908 (1.435–1.987)
+Chỉ số Protein niệu: 5.623 (1.571–4.079)
+Viêm tiền liệt tuyến: 4.959 (2.213–2.717)
+Hệ số thấp khớp: 15.501 (4.023–11.627)
+Phosphatase kiềm xương: 0.202 (0.433–0.796)
+Collagen tim mạch: 2.134 (3.586–4.337)
+Collagen tổ chức cơ: 2.898 (6.552–8.268)
+Nhu động dạ dày: 49.888 (58.425–61.213)
+Hấp thu ruột non: 2.307 (3.572–6.483)
+Vitamin B1: 1.069 (2.124–4.192)
+Selenium: 0.659 (0.847–2.045)
+Chỉ số bộ nhớ: 0.205 (0.442–0.817)
+Kim loại nặng (Chì): 1.679 (0.052–0.643)`;
 
 /* =====================================================================
    TIỆN ÍCH
